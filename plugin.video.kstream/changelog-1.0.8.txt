@@ -1,0 +1,52 @@
+================================================================================
+KStream (plugin.video.kstream) — Historique des versions
+Dépôt officiel : https://alexandredeniaud.github.io/AD-repo/
+Licence : GPL-3.0-only (dérivé de vStream, crédits auteurs conservés)
+================================================================================
+
+[v1.0.8] - 2026-12-25
+- Correctif propagation langue (VOSTFR / VF / VO) vers `KStream.NextEp.Current` :
+  * `cHosterGui.showHoster()` extrait automatiquement `sLang` depuis
+    `oHoster.getDisplayName()` lorsque le paramètre `sLang` est vide (corrige
+    `french_stream` et tous les sites qui affichent `[VOSTFR]` / `(VOSTFR)`
+    uniquement dans le titre d'affichage).
+  * `cGui.addLink()` et `french_stream.py` propagent également `sLang` à
+    travers les liens intermédiaires `Player.php` (`showHosters`).
+
+[v1.0.7] - 2026-12-23
+- Changelogs & métadonnées : ajout de la balise <news> dans addon.xml (lisible
+  directement dans Kodi), refonte complète de changelog.txt et lecture locale
+  hors-ligne du changelog dans runscript.py.
+
+[v1.0.6] - 2026-12-23
+- Visuels : restauration définitive des icônes (512x512) et fanarts (1920x1080)
+  géométriques originaux (icon.png, fanart.jpg, resources/art/fanart.jpg).
+
+[v1.0.5] - 2026-12-23
+- Visuels : itération de test de la charte graphique (remplacée en v1.0.6).
+
+[v1.0.4] - 2026-12-23
+- Identité visuelle 100 % originale (logo & fanart géométriques KStream).
+- Nettoyage complet des médias upstream hérités (Paypal.jpg, captures d'écran).
+
+[v1.0.3] - 2026-12-22
+- DomainResolver : rejet strict des adresses IP (ex: 1.1.1.1) et des TLD
+  numériques pour éviter toute corruption de Purstream depuis purstream.wiki.
+- DomainResolver : validation stricte par marque sur les liens HTML et liste
+  d'exclusion DNS/VPN élargie.
+- Auto-réparation au démarrage des entrées corrompues dans domain_cache.json
+  et sites.json.
+
+[v1.0.2] - 2026-12-22
+- Pont natif NextEp v1.1 : transmission de runtime, show_dir_url, show_url et
+  movie_func sur Window(10000).
+- DomainResolver multi-sources automatique (Wiflix/Flemmix, French-Stream,
+  Coflix, Purstream) avec cache disque atomique et synchronisation sites.json.
+- Recherche multi-sources parallèle bornée avec circuit-breaker (search_health).
+
+[v1.0.1] - 2026-12-21
+- Stabilisation SQLite WAL, chargeur dynamique sys.meta_path (overrides/ ->
+  sync/ -> embarqué) et synchronisation incrémentale GitHub avec rollback N-1.
+
+[v1.0.0] - 2026-12-20
+- Version initiale Python 3 / Kodi 20-21+ autonome de KStream.

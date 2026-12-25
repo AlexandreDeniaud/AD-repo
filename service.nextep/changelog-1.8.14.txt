@@ -1,0 +1,88 @@
+================================================================================
+NextEp (service.nextep) — Historique des versions
+Dépôt officiel : https://alexandredeniaud.github.io/AD-repo/
+Auteur : Alexandre Deniaud
+Licence : GPL-3.0-or-later
+================================================================================
+
+[v1.8.14] - 2026-12-25
+- Bouton « Pas encore » sur Skip Intro (`skip_intro_popup.xml`) et Épisode suivant (`upnext_popup.xml` & `upnext_popup_compact.xml`) :
+  * Sur Skip Intro : décale le début d'intro (+15 s), conserve la durée et réaffiche la pilule plus tard dans le même épisode ; `X` ignore simplement l'épisode courant sans casser la calibration.
+  * Sur Épisode suivant : abaisse le seuil (`-20 s` ou `-30 %`, plancher `10 s`), réarme la popup pour réapparaître au vrai générique et donne un poids prioritaire (`0.85`) au clic « Lancer maintenant » suivant ; `Fermer` annule uniquement l'épisode courant sans fausser la durée mémorisée.
+- Panneau « Calibrage NextEp » dans le lecteur (`calibrate_panel.xml` + `action.py`) :
+  * Déclenchable par touche Kore / keymap (`SetProperty(NextEp.Action,panel,home)` ou `RunScript(service.nextep,panel)`) avec réactivité `0.25 s`.
+  * Marqueur « Début intro ici » / « Fin intro ici » (2 temps, confiance max `5/5`, plage jusqu'à 15 min) et « Épisode suivant ici » (1 temps, poids `0.90`, plage jusqu'à 10 min, ouverture immédiate de la popup).
+  * Focus automatique sur Intro dans la première moitié de l'épisode, et sur Épisode suivant dans la seconde moitié.
+- Isolation de la mémoire SQLite sur ReplayTV : clé dérivée de `folder_url` lorsque le titre générique vaut `ReplayTV`.
+
+[v1.8.13] - 2026-12-25
+- Support complet des épisodes ReplayTV découpés en plusieurs parties (ex. `Épisode 12 - Partie 1` / `Partie 2`) :
+  * Décodage binaire sûr (lecture seule, sans `pickle.loads`) des champs `_title_` et `video_id` dans les URLs `_pickle_` de ReplayTV (y compris tronquées).
+  * `find_next_replaytv_episode()` enchaîne désormais dans l'ordre `Épisode N - Partie 1` -> `Épisode N - Partie 2` -> `Épisode N+1 - Partie 1`, y compris lorsque le dossier ReplayTV (ex. 6play/M6+) est trié du plus récent au plus ancien.
+  * Conservation du contexte (`folder_url`, `season`, `episode`, `part`) entre le lancement `self.play()` et `onAVStarted()` afin d'éviter la perte d'état et le faux repli `S01E01`.
+  * Inclusion du numéro de partie dans `_episode_key()` pour éviter toute collision d'overlay/Skip Intro entre Partie 1 et Partie 2.
+  * Une transition `Partie 1 -> Partie 2` ne consomme plus de crédit du Mode nuit, n'incrémente pas le compteur « Toujours devant l'écran ? » et ne marque pas l'épisode comme vu avant la fin de la dernière partie.
+
+[v1.8.12] - 2026-12-25
+- Correctif respect de la langue (VOSTFR / VF / VO) sur KStream & vStream :
+  * `_detect_lang()` ignore désormais les noms de sources contenant `french`
+    (`french_stream`, `frenchanimes`, `frenchvid`, `site=...`, `sourceName=...`)
+    qui provoquaient un faux positif `vf` sur les liens VO/neutres.
+  * `resolve_streaming_hosters()` privilégie strictement les hébergeurs dont la
+    langue correspond exactement à `preferred_lang` avant de se rabattre sur les
+    liens neutres.
+  * Affichage du tag langue (`[vostfr]`, `[vf]`) dans le log `Classement hébergeurs`.
+
+[v1.8.11] - 2026-12-23
+- Crédits : attribution complète à Alexandre Deniaud (provider-name dans
+  addon.xml, README.md, changelog.txt et fichiers de langue).
+
+[v1.8.10] - 2026-12-23
+- Changelogs & métadonnées : ajout de changelog.txt, balise <news> dans
+  addon.xml et mise à jour complète de README.md.
+
+[v1.8.9] - 2026-12-23
+- Licence : passage sous GPL-3.0-or-later (LICENSE GNU GPLv3 + en-tête SPDX).
+
+[v1.8.8] - 2026-12-23
+- Visuels : restauration définitive des icônes (512x512) et fanarts (1920x1080)
+  géométriques originaux NextEp.
+
+[v1.8.7] - 2026-12-23
+- Visuels : itération de test de la charte graphique (remplacée en v1.8.8).
+
+[v1.8.6] - 2026-12-23
+- Identité visuelle 100 % originale (logo & fanart géométriques NextEp).
+
+[v1.8.5] - 2026-12-23
+- Support natif du pont ReplayTV (Replays uniquement : lecture de
+  ReplayTV.NextEp.Current, rejet strict de is_live=True, résolution de l'épisode
+  suivant dans le dossier ReplayTV courant).
+
+[v1.8.4] - 2026-12-22
+- Anti-boucle fin de dernière saison (faux S+1 E01) : arrêt ferme si showSaisons
+  confirme l'absence de S+1, blocage de l'incrémentation sur les slugs DLE à ID
+  fixe (Wiflix/French-Stream) et validation stricte par saison/empreinte média.
+
+[v1.8.3] - 2026-12-22
+- Fix EXCEPTION Non-Existent Control 3014 via threading.Event entre onInit() et
+  le thread ticker.
+- Réinitialisation automatique de « Vous regardez toujours ? » sur activité
+  utilisateur (pause, seek, changement de piste).
+- Repli multi-sources KStream en cas de panne totale d'hébergeur.
+- Support du pont KStream v1.1 (runtime, show_dir_url, show_url, movie_func).
+
+[v1.8.2] - 2026-12-21
+- Assainissement complet des octets NUL (\x00) dans track_prefs et show_key.
+
+[v1.8.1] - 2026-12-21
+- Correctif SQLite track_prefs (embedded null character).
+
+[v1.8.0] - 2026-12-20
+- Indicateur Mode nuit dans la pilule compacte, alerte synchro LAN et seuil
+  anti-biais adaptatif (5 min) sur credits_timing.
+
+[v1.7.0] - 2026-12-18
+- Détection fin de dialogue via sous-titres externes (.srt/.vtt/.ass), mémoire
+  pistes Audio/ST par série, inter-saisons streaming, épisodes doubles, pilule
+  compacte + ETA, Sleep Timer HDMI-CEC et synchro LAN SQLite WAL.

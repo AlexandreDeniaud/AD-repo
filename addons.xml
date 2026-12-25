@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="repository.ad" name="AD Repository" version="1.0.4" provider-name="AD">
+    <requires>
+        <import addon="xbmc.addon" version="12.0.0"/>
+    </requires>
+    <extension point="xbmc.addon.repository" name="AD Repository">
+        <dir>
+            <info compressed="false">https://alexandredeniaud.github.io/AD-repo/addons.xml</info>
+            <checksum>https://alexandredeniaud.github.io/AD-repo/addons.xml.md5</checksum>
+            <datadir zip="true">https://alexandredeniaud.github.io/AD-repo/</datadir>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="fr_FR">Dépôt officiel AD (KStream, ReplayTV &amp; NextEp)</summary>
+        <description lang="fr_FR">Installation et mises à jour automatiques de plugin.video.kstream, plugin.video.replaytv et service.nextep.</description>
+        <summary lang="en_GB">Official AD Repository (KStream, ReplayTV &amp; NextEp)</summary>
+        <description lang="en_GB">Automatic installation and updates for plugin.video.kstream, plugin.video.replaytv and service.nextep.</description>
+        <platform>all</platform>
+        <license>MIT</license>
+        <news>
+[v1.0.4 - 2026-12-23]
+- Ajout de changelog.txt et de la balise &lt;news&gt; dans addon.xml.
+[v1.0.3]
+- Ajout de la licence MIT (LICENSE + balise &lt;license&gt;).
+[v1.0.2]
+- Visuels géométriques originaux AD REPO.
+        </news>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+<addon id="plugin.video.kstream" name="KStream" version="1.0.8" provider-name="KStream">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="script.module.qrcode"/>
+        <import addon="script.module.requests"/>
+        <import addon="script.module.dnspython" optional="true"/>
+    </requires>
+
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+
+    <extension point="kodi.context.item">
+        <menu id="kodi.core.main">
+            <item library="resources/lib/gui/menuInformation.py">
+                <label>[COLOR lightcoral]$ADDON[plugin.video.kstream 30208][/COLOR]</label>
+                <visible>Window.IsVisible(home) + ListItem.Property(sMeta)</visible>
+            </item>
+            <item library="resources/lib/gui/menuAddBookmark.py">
+                <label>[COLOR lightcoral]$ADDON[plugin.video.kstream 30210][/COLOR]</label>
+                <visible>Window.IsVisible(home) + !ListItem.Property(isBookmark) + ListItem.Property(sMeta)</visible>
+            </item>
+            <item library="resources/lib/gui/menuSimil.py">
+                <label>[COLOR lightcoral]$ADDON[plugin.video.kstream 30213][/COLOR]</label>
+                <visible>Window.IsVisible(home) + ListItem.Property(sMeta)</visible>
+            </item>
+            <item library="resources/lib/gui/menuDelBookmark.py">
+                <label>$ADDON[plugin.video.kstream 30412]</label>
+                <visible>Window.IsVisible(home) + ListItem.Property(isBookmark)</visible>
+            </item>
+            <item library="resources/lib/gui/menuDelViewing.py">
+                <label>$ADDON[plugin.video.kstream 30412]</label>
+                <visible>Window.IsVisible(home) + ListItem.Property(isViewing)</visible>
+            </item>
+        </menu>
+    </extension>
+
+    <extension point="xbmc.service" library="service.py"/>
+
+    <extension point="xbmc.addon.metadata">
+        <summary lang="fr_FR">KStream — Moteur de streaming hybride Python 3 pour Kodi 20/21+</summary>
+        <description lang="fr_FR">KStream combine un noyau Python 3 pur (SQLite WAL, recherche multi-sources parallèle bornée, pont natif NextEp) avec un chargeur dynamique et une synchronisation incrémentale sécurisée des sources et hébergeurs.</description>
+        <disclaimer lang="fr_FR">KStream est un addon vidéo autonome Python 3 pour Kodi 20/21+.</disclaimer>
+        <summary lang="en_GB">KStream — Hybrid Python 3 streaming engine for Kodi 20/21+</summary>
+        <description lang="en_GB">KStream pairs a clean Python 3 core (SQLite WAL, bounded parallel search, native NextEp bridge) with a dynamic override loader and incremental upstream synchronization.</description>
+        <disclaimer lang="en_GB">KStream is a standalone Python 3 video addon for Kodi 20/21+.</disclaimer>
+        <platform>all</platform>
+        <license>GPL-3.0-only</license>
+        <news>
+[v1.0.8 - 2026-12-25]
+- Correctif propagation langue (VOSTFR/VF/VO) vers le pont NextEp : cHosterGui.showHoster() et cGui.addLink() extraient désormais automatiquement sLang depuis le libellé de l'hébergeur (corrige french_stream et tous les sites multi-langues).
+[v1.0.7 - 2026-12-23]
+- Changelogs &amp; &lt;news&gt; mis à jour ; visionneuse changelog locale dans runscript.py.
+[v1.0.6]
+- Restauration des visuels géométriques originaux KStream.
+[v1.0.3]
+- Durcissement DomainResolver (blocage IP/DNS 1.1.1.1 + auto-réparation Purstream).
+[v1.0.2]
+- Pont NextEp v1.1, DomainResolver multi-sources et circuit-breaker de recherche.
+        </news>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+<addon id="service.nextep" name="NextEp" version="1.8.14" provider-name="Alexandre Deniaud">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.service" library="service.py"/>
+    <extension point="xbmc.python.script" library="action.py"/>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="fr_FR">Enchaînement auto, Skip Intro, Sous-titres, Pistes, Sleep Timer &amp; Sync LAN (KStream, vStream, Médiathèque &amp; Local)</summary>
+        <description lang="fr_FR">NextEp v1.8.14 : enchaînement d'épisodes 100 % local (KStream natif, vStream, Médiathèque Kodi &amp; fichiers locaux/USB/SMB/NFS). Inclut : Skip Intro adaptatif, rétroaction négative bidirectionnelle, détection de fin de dialogue via sous-titres (.srt/.vtt/.ass), mémorisation des pistes Audio/Sous-titres par série, scoring SQLite des hébergeurs, passage inter-saisons aussi sur KStream/vStream, épisodes doubles (SxxEyyEzz) &amp; filtrage des spéciaux/extras, mode pilule compacte avec barre de progression et heure de fin (« Fin à HHhMM »), Sleep Timer avec extinction TV HDMI-CEC, et synchronisation LAN SMB/NFS de nextep_memory.db.</description>
+        <summary lang="en_GB">Smart auto-next, Skip Intro, Subtitles, Tracks, Sleep Timer &amp; LAN Sync (KStream, vStream, Library &amp; Local)</summary>
+        <description lang="en_GB">NextEp v1.8.14: 100% local episode chaining (native KStream, vStream, Kodi Library &amp; local/USB/SMB/NFS). Features adaptive Skip Intro, bidirectional negative feedback, external subtitle (.srt/.vtt/.ass) end-of-dialogue detection, per-show Audio/Subtitle track memory, persistent SQLite hoster scoring, cross-season chaining on KStream/vStream, double episodes (SxxEyyEzz) &amp; specials filtering, compact bottom-right pill with countdown progress bar &amp; ETA, Sleep Timer with HDMI-CEC TV standby, and cloudless LAN SMB/NFS memory sync.</description>
+        <platform>all</platform>
+        <license>GPL-3.0-or-later</license>
+        <source>https://github.com/AlexandreDeniaud/AD-repo</source>
+        <news>
+[v1.8.14 - 2026-12-25]
+- Bouton « Pas encore » sur Skip Intro et Épisode suivant : décale le déclenchement (+15s intro / recul fin d'épisode), réapparaît automatiquement plus tard sans annuler l'enchaînement, et sépare proprement « Fermer » (annulation simple sans corrompre la calibration).
+- Panneau « Calibrage NextEp » dans le lecteur (optimisé Kore, Option A via `NextEp.Action` / `RunScript(service.nextep,panel)`) : marqueurs manuels 2 temps « Début/Fin intro ici », 1 temps « Épisode suivant ici », focus auto selon l'avancement et réinitialisation par série.
+- Isolation de la mémoire ReplayTV par programme (`folder_url`) pour éviter les collisions entre émissions.
+[v1.8.13 - 2026-12-25]
+- ReplayTV multi-parties (Partie 1 / Partie 2) : décodage sûr du titre dans `_pickle_` (sans `pickle.loads`), enchaînement `Partie 1 -> Partie 2 -> Épisode suivant Partie 1` même en tri décroissant, conservation du contexte lors du lancement auto (corrige le faux `S01E01`), clé d'épisode distincte par partie, et préservation du Mode nuit / statut vu entre deux parties.
+[v1.8.12 - 2026-12-25]
+- Correctif respect de la langue (VOSTFR/VF/VO) : suppression du faux positif `_detect_lang()` qui classait `french_stream` en VF, priorité stricte aux hébergeurs dans la langue exacte avant les liens neutres, et affichage de la langue dans le classement hébergeurs.
+[v1.8.11 - 2026-12-23]
+- Crédits &amp; métadonnées attribués à Alexandre Deniaud (addon.xml, README.md, changelog.txt, strings.po).
+[v1.8.10 - 2026-12-23]
+- Ajout de changelog.txt, balise &lt;news&gt; Kodi et mise à jour de README.md.
+[v1.8.9]
+- Passage sous licence GPL-3.0-or-later.
+[v1.8.8]
+- Restauration des visuels géométriques originaux NextEp.
+[v1.8.5]
+- Support natif du pont ReplayTV (replays uniquement, jamais sur le direct).
+[v1.8.4]
+- Garde anti-boucle fin de dernière saison (blocage faux S+1 E01).
+        </news>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+<addon id="plugin.video.replaytv" name="ReplayTV" version="1.1.4" provider-name="AD">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+    <import addon="script.module.codequick" version="0.9.13"/>
+    <import addon="script.module.requests" version="2.12.4"/>
+    <import addon="script.module.pytz" version="2014.2"/>
+    <import addon="script.module.inputstreamhelper" version="0.3.3"/>
+    <import addon="script.module.six" version="1.11.0"/>
+    <import addon="script.module.tzlocal" version="2.0.0"/>
+    <import addon="script.module.future" version="0.17.1"/>
+    <import addon="script.module.kodi-six" version="0.0.4"/>
+    <import addon="resource.images.catchuptvandmore" version="1.0.0"/>
+    <import addon="script.module.youtube.dl" version="18.225.0" optional="true"/>
+    <import addon="script.module.backports.zoneinfo" version="0.2.1" optional="true"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="addon.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <reuselanguageinvoker>true</reuselanguageinvoker>
+    <summary lang="fr_FR">ReplayTV — Direct TV &amp; Replay FR / PT optimisé pour Kodi 20/21+</summary>
+    <description lang="fr_FR">ReplayTV combine un noyau Python 3 optimisé (filtrage rapide FR + Portugal, chaînes RTP1/RTP2/RTP3/SIC/TVI, cache mémoire des menus, IPTV Manager + EPG) avec un chargeur dynamique et une synchronisation incrémentale sécurisée des chaînes upstream.</description>
+    <disclaimer lang="fr_FR">Extension autonome Python 3 pour Kodi 20/21+.</disclaimer>
+    <summary lang="en_GB">ReplayTV — Optimized FR / PT Live TV &amp; Catch-Up for Kodi 20/21+</summary>
+    <description lang="en_GB">ReplayTV pairs an optimized Python 3 core (FR + Portugal filter, RTP1/RTP2/RTP3/SIC/TVI, in-memory menu cache, IPTV Manager + EPG) with a dynamic override loader and incremental upstream synchronization.</description>
+    <disclaimer lang="en_GB">Standalone Python 3 addon for Kodi 20/21+.</disclaimer>
+    <language></language>
+    <platform>all</platform>
+    <license>GPL-2.0-or-later</license>
+    <news>
+[v1.1.4 - 2026-12-23]
+- Ajout de changelog.txt, balise &lt;news&gt; Kodi et README.md dédié ReplayTV.
+[v1.1.3]
+- Restauration des visuels géométriques originaux ReplayTV.
+[v1.1.0]
+- EPG natif Portugal (RTP 1/2/3, SIC, TVI), Mes Chaînes FR+PT, recherche globale Replay, historique SQLite WAL, pont NextEp (replays uniquement), index EPG rapide sur Pi et diagnostic système.
+        </news>
+        <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>
+<addon id="service.subtitles.substream" name="SubStream" version="1.2.2" provider-name="Alexandre Deniaud">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="script.module.requests" version="2.25.0"/>
+        <import addon="tools.ffmpeg-tools" optional="true"/>
+    </requires>
+    <extension point="xbmc.subtitle.module" library="service.py"/>
+    <extension point="xbmc.python.script" library="sync_script.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="fr_FR">Sous-titres multi-sources &amp; synchronisation audio pour Kodi, KStream et ReplayTV</summary>
+        <description lang="fr_FR">SubStream recherche en parallèle sur 5 sources (Addic7ed, OpenSubtitles, Sous-Titres.eu, MovieSubtitles.org et Subtitlecat), détecte automatiquement les films et séries via KStream, ReplayTV ou la médiathèque Kodi, normalise en UTF-8 et synchronise automatiquement les sous-titres avec la bande-son (auto-sync audio via ffmpeg / tools.ffmpeg-tools, correction FPS, calage 1-clic/2-points et mémoire d'offset par série).</description>
+        <disclaimer lang="fr_FR">Extension autonome Python 3 pour Kodi 20/21+.</disclaimer>
+        <summary lang="en_GB">Multi-source subtitles &amp; audio sync for Kodi, KStream and ReplayTV</summary>
+        <description lang="en_GB">SubStream searches 5 providers in parallel (Addic7ed, OpenSubtitles, Sous-Titres.eu, MovieSubtitles.org, and Subtitlecat), automatically detects media from KStream, ReplayTV, or Kodi Library, normalizes to UTF-8, and synchronizes subtitles with the audio track (windowed audio VAD sync via ffmpeg / tools.ffmpeg-tools, FPS correction, 1-click/2-point anchoring, and per-show SQLite offset memory).</description>
+        <disclaimer lang="en_GB">Standalone Python 3 subtitle addon for Kodi 20/21+.</disclaimer>
+        <platform>all</platform>
+        <license>GPL-3.0-or-later</license>
+        <source>https://github.com/AlexandreDeniaud/AD-repo</source>
+        <news>
+[v1.2.2 - 2026-12-24]
+- Correctif critique décalage HLS : suppression de l'option `-ss trim_lead` en sortie sur les segments MPEG-TS concaténés (qui introduisait une dérive exacte de +2x trim_lead selon la position dans le segment) ; décodage direct depuis l'octet 0 du segment `first_t0`.
+- Verrou anti-double lancement dans `sync_script.py` et logs enrichis (`t_audio`, durée décodée).
+[v1.2.1 - 2026-12-24]
+- Calibration des seuils de consensus sur audio TV réel (r &gt;= 0.15, z médian &gt;= 2.6, z max &gt;= 2.8) : valide les accords 2/3 fenêtres comme +9.0s / +9.8s (z=3.0 / 2.85) auparavant rejetés à cause du seuil r=0.24.
+- Lissage VAD 500 ms dans compute_audio_vad_profile() pour combler les micro-pauses entre mots et augmenter le rapport signal/bruit de corrélation.
+[v1.2.0 - 2026-12-24]
+- Auto-sync audio par consensus multi-fenêtres (médiane sur 3 fenêtres espacées, accord obligatoire à +/-1,5 s) pour supprimer les calibrations aléatoires.
+- Garde-fou anti-bord (rejet des pics collés à +/-max_shift) et correction de l'alignement temporel exact des segments HLS.
+- Garde-fou mémoire (substream_sync.db) : les calibrations auto incertaines ne polluent plus la base et n'écrasent jamais un réglage manuel.
+- Nouvelle option « Fichiers locaux uniquement » (active par défaut) pour désactiver l'auto-sync auto sur les flux HLS tout en gardant le menu manuel.
+[v1.1.4 - 2026-12-24]
+- Ajustement du seuil z-score d'auto-sync audio (z &gt;= 2.25) pour accepter les corrélations valides sur flux HLS (ex: r=0.222, z=2.41 sur Windows).
+[v1.1.3 - 2026-12-24]
+- Repli multi-fenêtre auto-sync audio (z >= 2.35 + 2e fenêtre à +4 min si limite) pour éviter les faux rejets low_confidence sur les flux HLS.
+[v1.1.2 - 2026-12-24]
+- Fix critique FFmpeg 6.0.1 : suppression du blocage HLS sur segments déguisés (.css) via repli extraction directe des segments mpegts/HLS.
+[v1.1.1 - 2026-12-23]
+- Correctif auto-sync audio sur flux HLS KStream : ajout de -allowed_extensions ALL et -allowed_segment_extensions ALL (avec repli auto pour FFmpeg 6.x) pour autoriser les segments déguisés (.css, .png, .jpg...).
+[v1.1.0 - 2026-12-23]
+- Synchronisation 3 niveaux : auto-sync audio par fenêtre (VAD + corrélation croisée en Python pur via ffmpeg / tools.ffmpeg-tools), correction FPS (25 &lt;-&gt; 23.976), calage 1-clic sur réplique, ancrage 2 points et mémoire d'offset SQLite WAL par série/source.
+- Dépendance optionnelle tools.ffmpeg-tools ajoutée dans addon.xml (compatible LibreELEC + Windows sans bloquer l'installation).
+- Nouveau script interactif sync_script.py (menu Synchronisation + diagnostic ffmpeg) appelable via RunScript ou depuis les réglages.
+[v1.0.1 - 2026-12-23]
+- Correctif critique pont KStream (slug OriginalTitle), séparation IMDb/TMDB, recherche manuelle SxxEyy et durcissement Subtitlecat/OpenSubtitles.
+        </news>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+</addons>

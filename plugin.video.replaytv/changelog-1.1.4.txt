@@ -1,0 +1,45 @@
+================================================================================
+ReplayTV (plugin.video.replaytv) — Historique des versions
+Dépôt officiel : https://alexandredeniaud.github.io/AD-repo/
+Licence : GPL-2.0-or-later (dérivé de Catch-up TV & More, crédits conservés)
+================================================================================
+
+[v1.1.4] - 2026-12-23
+- Documentation & métadonnées : ajout de changelog.txt, balise <news> dans
+  addon.xml et réécriture propre de README.md dédié à ReplayTV.
+
+[v1.1.3] - 2026-12-23
+- Visuels : restauration définitive des icônes (512x512) et fanarts (1920x1080)
+  géométriques originaux ReplayTV.
+
+[v1.1.2] - 2026-12-23
+- Visuels : itération de test de la charte graphique (remplacée en v1.1.3).
+
+[v1.1.1] - 2026-12-23
+- Identité visuelle 100 % originale (logo & fanart géométriques ReplayTV).
+- Suppression des captures d'écran upstream dans resources/screenshots/.
+
+[v1.1.0] - 2026-12-23
+- EPG natif Portugal (RTP 1, RTP 2, RTP 3, SIC, TVI) via API MEO, intégré au
+  guide Direct TV et à IPTV Manager.
+- Menu « Mes Chaînes (FR & PT) » en 1 clic dès la racine avec épinglage par
+  menu contextuel.
+- Résilience des directs PT (sonde #EXTM3U, multi-endpoints HLS, renouvellement
+  automatique du jeton IOL sur TVI).
+- Recherche globale Replay parallèle bornée (France.tv, Arte, TF1+, 6play,
+  RMC+, RTP Play).
+- Historique & « Reprendre » local SQLite WAL (20 derniers replays).
+- Pont natif ReplayTV -> NextEp strictement réservé aux replays (jamais sur le
+  direct TV).
+- Index EPG rapide sur disque (epg_cache.py) pré-chauffé en arrière-plan par
+  service.py pour accélérer l'ouverture sur Raspberry Pi.
+- Diagnostic système (ISA, Widevine CDM, IPTV Manager, NextEp, comptes, EPG).
+- Synchronisation upstream sélective (FR + International quand le filtre actif).
+
+[v1.0.0] - 2026-12-22
+- Version initiale Python 3 / Kodi 20-21+ de ReplayTV.
+- Filtrage dynamique FR + Portugal (+ International) ou toutes zones upstream.
+- Connecteurs natifs Portugal : RTP 1, RTP 2, RTP 3, SIC et TVI (Direct & Replay).
+- Chargeur dynamique sys.meta_path + synchro GitHub incrémentale avec rollback.
+- Optimisations Pi : cache mémoire + écriture atomique menus_settings.json,
+  suppression OpenVPN et log_uploader, correctifs web_utils/main.
