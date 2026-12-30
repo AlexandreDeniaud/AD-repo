@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AD Repository</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b101c;
+      color: #e6edf7;
+      padding: clamp(1rem, 3vw, 2rem);
+      line-height: 1.45;
+    }
+    .wrap { width: min(100%, 1240px); margin: 0 auto; }
+    h1 { margin: 0 0 .35rem; font-size: clamp(1.35rem, 2.5vw, 1.75rem); color: #f8fafc; }
+    p.sub { margin: 0 0 1.5rem; color: #94a3b8; font-size: .95rem; overflow-wrap: anywhere; }
+    .card {
+      background: #131c2e;
+      border: 1px solid #24324a;
+      border-radius: 10px;
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      margin-bottom: 1.25rem;
+      max-width: 100%;
+    }
+    h2 { margin: 0 0 .85rem; font-size: 1.1rem; color: #38bdf8; }
+    ul { margin: 0; padding-left: 1.2rem; }
+    li { margin: .4rem 0; overflow-wrap: anywhere; }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { color: #94a3b8; font-size: .88rem; }
+    code { color: #cbd5e1; font-size: .88em; overflow-wrap: anywhere; }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td {
+      text-align: left;
+      padding: .6rem .65rem;
+      border-bottom: 1px solid #24324a;
+      vertical-align: middle;
+    }
+    th { color: #94a3b8; font-weight: 600; white-space: nowrap; }
+    td.nowrap { white-space: nowrap; }
+    td.break { overflow-wrap: anywhere; word-break: break-word; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 820px) {
+      .table-wrap { overflow-x: visible; }
+      table, thead, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        background: #0f1726;
+        border: 1px solid #24324a;
+        border-radius: 8px;
+        padding: .5rem .8rem;
+        margin-bottom: .85rem;
+      }
+      tbody tr:last-child { margin-bottom: 0; }
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: .75rem;
+        padding: .35rem 0;
+        border-bottom: 1px solid rgba(36, 50, 74, .55);
+        text-align: right;
+        white-space: normal;
+      }
+      tbody td.nowrap { white-space: normal; }
+      tbody td:last-child { border-bottom: none; }
+      tbody td::before {
+        content: attr(data-label);
+        color: #94a3b8;
+        font-weight: 600;
+        font-size: .82rem;
+        text-align: left;
+        flex: 0 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AD Repository</h1>
+    <p class="sub">Source Kodi : <code>https://alexandredeniaud.github.io/AD-repo/</code> · Mis à jour le 2026-12-30 18:42</p>
+
+    <div class="card">
+      <h2>Installation rapide depuis le Gestionnaire de fichiers Kodi</h2>
+      <ul>
+      <li><a href="repository.ad-1.0.4.zip">repository.ad-1.0.4.zip</a> <span class="meta">(203.7 Ko — installation dépôt Kodi)</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Extensions publiées</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Extension</th><th>Version</th><th>Licence</th><th>Archive</th><th>Changelog</th><th>Taille</th><th>SHA-256</th></tr>
+          </thead>
+          <tbody>
+        <tr><td data-label="Extension"><code>repository.ad</code></td><td data-label="Version" class="nowrap"><strong>v1.0.4</strong></td><td data-label="Licence" class="nowrap"><code>MIT</code></td><td data-label="Archive" class="break"><a href="repository.ad-1.0.4.zip">repository.ad-1.0.4.zip</a></td><td data-label="Changelog" class="nowrap"><a href="repository.ad/changelog-1.0.4.txt">changelog</a></td><td data-label="Taille" class="nowrap">203.7 Ko</td><td data-label="SHA-256" class="nowrap"><code>84f62575de6fdf93...</code></td></tr>
+        <tr><td data-label="Extension"><code>plugin.video.kstream</code></td><td data-label="Version" class="nowrap"><strong>v1.0.8</strong></td><td data-label="Licence" class="nowrap"><code>GPL-3.0-only</code></td><td data-label="Archive" class="break"><a href="plugin.video.kstream/plugin.video.kstream-1.0.8.zip">plugin.video.kstream-1.0.8.zip</a></td><td data-label="Changelog" class="nowrap"><a href="plugin.video.kstream/changelog-1.0.8.txt">changelog</a></td><td data-label="Taille" class="nowrap">4577.9 Ko</td><td data-label="SHA-256" class="nowrap"><code>8295c1623f7c96fd...</code></td></tr>
+        <tr><td data-label="Extension"><code>service.nextep</code></td><td data-label="Version" class="nowrap"><strong>v1.8.19</strong></td><td data-label="Licence" class="nowrap"><code>GPL-3.0-or-later</code></td><td data-label="Archive" class="break"><a href="service.nextep/service.nextep-1.8.19.zip">service.nextep-1.8.19.zip</a></td><td data-label="Changelog" class="nowrap"><a href="service.nextep/changelog-1.8.19.txt">changelog</a></td><td data-label="Taille" class="nowrap">278.3 Ko</td><td data-label="SHA-256" class="nowrap"><code>e93a84a8e22af04c...</code></td></tr>
+        <tr><td data-label="Extension"><code>plugin.video.replaytv</code></td><td data-label="Version" class="nowrap"><strong>v1.1.4</strong></td><td data-label="Licence" class="nowrap"><code>GPL-2.0-or-later</code></td><td data-label="Archive" class="break"><a href="plugin.video.replaytv/plugin.video.replaytv-1.1.4.zip">plugin.video.replaytv-1.1.4.zip</a></td><td data-label="Changelog" class="nowrap"><a href="plugin.video.replaytv/changelog-1.1.4.txt">changelog</a></td><td data-label="Taille" class="nowrap">823.4 Ko</td><td data-label="SHA-256" class="nowrap"><code>74af4454fa63fe70...</code></td></tr>
+        <tr><td data-label="Extension"><code>service.subtitles.substream</code></td><td data-label="Version" class="nowrap"><strong>v1.2.2</strong></td><td data-label="Licence" class="nowrap"><code>GPL-3.0-or-later</code></td><td data-label="Archive" class="break"><a href="service.subtitles.substream/service.subtitles.substream-1.2.2.zip">service.subtitles.substream-1.2.2.zip</a></td><td data-label="Changelog" class="nowrap"><a href="service.subtitles.substream/changelog-1.2.2.txt">changelog</a></td><td data-label="Taille" class="nowrap">290.8 Ko</td><td data-label="SHA-256" class="nowrap"><code>7bd465c858903b5b...</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

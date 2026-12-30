@@ -1,0 +1,123 @@
+================================================================================
+NextEp (service.nextep) — Historique des versions
+Dépôt officiel : https://alexandredeniaud.github.io/AD-repo/
+Auteur : Alexandre Deniaud
+Licence : GPL-3.0-or-later
+================================================================================
+
+[v1.8.19] - 2026-12-30
+- Intégration avancée KoreAD (100 % JSON-RPC via `Addons.ExecuteAddon` & `XBMC.GetInfoLabels`) :
+  * Mode nuit temps réel : propriétés `NextEp.SleepStatus` / `NextEp.SleepArmed` et commande `sleep_cancel` (prioritaire même si un réglage statique existe).
+  * Reprise KStream (`resume_kstream`) : nouvelle table SQLite `last_playback` mémorisant la dernière série/position KStream pour reprendre en 1 tap.
+  * Repli hébergeur (`fallback_hoster`) : rétrograde l'hébergeur défaillant dans `hoster_stats`, relance un autre hébergeur (ou une source secondaire) et restaure la position de lecture.
+  * Santé LibreELEC & `NAS-ALPHA` (`health_check`) : test TCP sur `192.168.1.50` (ou hôte `lan_sync_path`), RTT, statut synchro LAN et métriques `nextep_memory.db`.
+  * Journal diagnostic exportable (`export_diag`) : extrait et anonymise les 45 dernières lignes pertinentes de `kodi.log` dans `NextEp.DiagLog`.
+
+[v1.8.18] - 2026-12-30
+- Intégration Kore-AD (100 % JSON-RPC via `Addons.ExecuteAddon`) :
+  * Ajout dans `action.py` et `_poll_action_prop()` des commandes `sleep_1`, `sleep_2`, `sleep_3`, `sleep_off` (pilotage direct du Mode nuit sans dépendre de l'EventServer, fonctionnel même avant le démarrage d'une lecture) et `update_repos` (lance `UpdateAddonRepos` avec toast de confirmation).
+  * Désarmement propre de `_sleep_armed_for_end` et `_sleep_notified_key` lors d'un `sleep_off`.
+
+[v1.8.17] - 2026-12-29
+- Pilule Skip Intro :
+  * Ajout du bouton « Trop tard » (id `3023`, teinte corail distincte de l'ambre « Pas encore ») : décale `intro_start` et `intro_end` de `-20s` (borné à `00:00`, durée min `15s`) pour déclencher plus tôt dès l'épisode suivant sans sauter dans les dialogues en cours.
+  * Pilule élargie à `780px` alignée à droite (`left=1090`) pour accueillir confortablement les 4 boutons (`Passer l'intro`, `Pas encore`, `Trop tard`, `X`).
+  * Apprentissage auto par seek élargi aux pré-génériques jusqu'à `10 min` (600s) et aux génériques courts dès `15s`.
+  * Log de diagnostic au démarrage de chaque épisode indiquant le créneau Skip Intro en mémoire (ou son absence).
+
+[v1.8.16] - 2026-12-29
+- Correctif critique passage inter-saisons KStream / vStream :
+  * Ajout de `_is_valid_show_seasons_dir()` : les catalogues multi-séries (`function=showSeries` / « Derniers ajouts » sur Wiflix) sont automatiquement purgés de `show_dirs` à l'initialisation, bloqués en lecture/écriture, et exigent une correspondance explicite du titre de série si interrogés.
+  * Ajout de `_show_names_match()` : vérification stricte du nom de la série (insensible aux accents) sur les dossiers S+1 et sur l'épisode E01 candidat (empêche définitivement qu'une fin de saison comme `Frisco King S01E03` bascule sur `Dexter : Resurrection S02E01`).
+- Préservation du compteur « Vous regardez toujours ? » : `_note_user_activity()` ignore désormais les événements `onPlayBackResumed` / `onPlayBackPaused` émis pendant `_switching` et durant la fenêtre de démarrage de 4s après enchaînement automatique.
+- Pilule Skip Intro (`skip_intro_popup.xml` + `service.py`) :
+  * Bouton « Pas encore » (id `3022`) rendu nettement plus visible dès l'ouverture (fond ambre tamisé `FF5C4218`, texte ambre clair `FFFFE2A8`, focus `FFF5A623`, pilule alignée sur `640px`), avec report porté à `+20s`.
+  * Anti-moyenne hybride dans `record_intro_sample()` : si un nouveau saut manuel est éloigné de plus de `45s` ou sans chevauchement avec l'ancienne fenêtre, il remplace l'ancien timing au lieu de créer une fenêtre intermédiaire fausse.
+
+[v1.8.15] - 2026-12-27
+- Correctifs fiabilité fin d'épisode & relance :
+  * Décompte borné au temps restant : `effective_cd = max(2, min(countdown_seconds, int(opened_remaining) - 2))` avec suivi du temps écoulé depuis l'ouverture du bandeau et du temps restant réel du lecteur (`getTotalTime() - getTime()`), garantissant le déclenchement de `auto_play` avant la fin du flux (même après plusieurs « Pas encore » ou latence d'ouverture skin sur RPi2).
+  * Fin naturelle de flux ≠ annulation manuelle : suivi explicite `onPlayBackEnded` vs `onPlayBackStopped`. Si le flux se termine naturellement pendant le décompte (ex. fin anticipée HLS), l'enchaînement automatique s'exécute au lieu d'être interprété comme un clic sur « Fermer » (tout en respectant « Vous regardez toujours ? » et le Mode nuit). Un arrêt externe ne pose plus `cancelled_key`.
+  * Purge des verrous d'épisode dans `_reset_episode_state()` : `cancelled_key`, `popup_shown_for_key`, `intro_shown_for_key` et `_sleep_notified_key` sont remis à `None` au démarrage/arrêt d'une lecture, évitant tout blocage lors de la relance manuelle d'un même épisode.
+
+[v1.8.14] - 2026-12-25
+- Bouton « Pas encore » sur Skip Intro (`skip_intro_popup.xml`) et Épisode suivant (`upnext_popup.xml` & `upnext_popup_compact.xml`) :
+  * Sur Skip Intro : décale le début d'intro (+15 s), conserve la durée et réaffiche la pilule plus tard dans le même épisode ; `X` ignore simplement l'épisode courant sans casser la calibration.
+  * Sur Épisode suivant : abaisse le seuil (`-20 s` ou `-30 %`, plancher `10 s`), réarme la popup pour réapparaître au vrai générique et donne un poids prioritaire (`0.85`) au clic « Lancer maintenant » suivant ; `Fermer` annule uniquement l'épisode courant sans fausser la durée mémorisée.
+- Panneau « Calibrage NextEp » dans le lecteur (`calibrate_panel.xml` + `action.py`) :
+  * Déclenchable par touche Kore / keymap (`SetProperty(NextEp.Action,panel,home)` ou `RunScript(service.nextep,panel)`) avec réactivité `0.25 s`.
+  * Marqueur « Début intro ici » / « Fin intro ici » (2 temps, confiance max `5/5`, plage jusqu'à 15 min) et « Épisode suivant ici » (1 temps, poids `0.90`, plage jusqu'à 10 min, ouverture immédiate de la popup).
+  * Focus automatique sur Intro dans la première moitié de l'épisode, et sur Épisode suivant dans la seconde moitié.
+- Isolation de la mémoire SQLite sur ReplayTV : clé dérivée de `folder_url` lorsque le titre générique vaut `ReplayTV`.
+
+[v1.8.13] - 2026-12-25
+- Support complet des épisodes ReplayTV découpés en plusieurs parties (ex. `Épisode 12 - Partie 1` / `Partie 2`) :
+  * Décodage binaire sûr (lecture seule, sans `pickle.loads`) des champs `_title_` et `video_id` dans les URLs `_pickle_` de ReplayTV (y compris tronquées).
+  * `find_next_replaytv_episode()` enchaîne désormais dans l'ordre `Épisode N - Partie 1` -> `Épisode N - Partie 2` -> `Épisode N+1 - Partie 1`, y compris lorsque le dossier ReplayTV (ex. 6play/M6+) est trié du plus récent au plus ancien.
+  * Conservation du contexte (`folder_url`, `season`, `episode`, `part`) entre le lancement `self.play()` et `onAVStarted()` afin d'éviter la perte d'état et le faux repli `S01E01`.
+  * Inclusion du numéro de partie dans `_episode_key()` pour éviter toute collision d'overlay/Skip Intro entre Partie 1 et Partie 2.
+  * Une transition `Partie 1 -> Partie 2` ne consomme plus de crédit du Mode nuit, n'incrémente pas le compteur « Toujours devant l'écran ? » et ne marque pas l'épisode comme vu avant la fin de la dernière partie.
+
+[v1.8.12] - 2026-12-25
+- Correctif respect de la langue (VOSTFR / VF / VO) sur KStream & vStream :
+  * `_detect_lang()` ignore désormais les noms de sources contenant `french`
+    (`french_stream`, `frenchanimes`, `frenchvid`, `site=...`, `sourceName=...`)
+    qui provoquaient un faux positif `vf` sur les liens VO/neutres.
+  * `resolve_streaming_hosters()` privilégie strictement les hébergeurs dont la
+    langue correspond exactement à `preferred_lang` avant de se rabattre sur les
+    liens neutres.
+  * Affichage du tag langue (`[vostfr]`, `[vf]`) dans le log `Classement hébergeurs`.
+
+[v1.8.11] - 2026-12-23
+- Crédits : attribution complète à Alexandre Deniaud (provider-name dans
+  addon.xml, README.md, changelog.txt et fichiers de langue).
+
+[v1.8.10] - 2026-12-23
+- Changelogs & métadonnées : ajout de changelog.txt, balise <news> dans
+  addon.xml et mise à jour complète de README.md.
+
+[v1.8.9] - 2026-12-23
+- Licence : passage sous GPL-3.0-or-later (LICENSE GNU GPLv3 + en-tête SPDX).
+
+[v1.8.8] - 2026-12-23
+- Visuels : restauration définitive des icônes (512x512) et fanarts (1920x1080)
+  géométriques originaux NextEp.
+
+[v1.8.7] - 2026-12-23
+- Visuels : itération de test de la charte graphique (remplacée en v1.8.8).
+
+[v1.8.6] - 2026-12-23
+- Identité visuelle 100 % originale (logo & fanart géométriques NextEp).
+
+[v1.8.5] - 2026-12-23
+- Support natif du pont ReplayTV (Replays uniquement : lecture de
+  ReplayTV.NextEp.Current, rejet strict de is_live=True, résolution de l'épisode
+  suivant dans le dossier ReplayTV courant).
+
+[v1.8.4] - 2026-12-22
+- Anti-boucle fin de dernière saison (faux S+1 E01) : arrêt ferme si showSaisons
+  confirme l'absence de S+1, blocage de l'incrémentation sur les slugs DLE à ID
+  fixe (Wiflix/French-Stream) et validation stricte par saison/empreinte média.
+
+[v1.8.3] - 2026-12-22
+- Fix EXCEPTION Non-Existent Control 3014 via threading.Event entre onInit() et
+  le thread ticker.
+- Réinitialisation automatique de « Vous regardez toujours ? » sur activité
+  utilisateur (pause, seek, changement de piste).
+- Repli multi-sources KStream en cas de panne totale d'hébergeur.
+- Support du pont KStream v1.1 (runtime, show_dir_url, show_url, movie_func).
+
+[v1.8.2] - 2026-12-21
+- Assainissement complet des octets NUL (\x00) dans track_prefs et show_key.
+
+[v1.8.1] - 2026-12-21
+- Correctif SQLite track_prefs (embedded null character).
+
+[v1.8.0] - 2026-12-20
+- Indicateur Mode nuit dans la pilule compacte, alerte synchro LAN et seuil
+  anti-biais adaptatif (5 min) sur credits_timing.
+
+[v1.7.0] - 2026-12-18
+- Détection fin de dialogue via sous-titres externes (.srt/.vtt/.ass), mémoire
+  pistes Audio/ST par série, inter-saisons streaming, épisodes doubles, pilule
+  compacte + ETA, Sleep Timer HDMI-CEC et synchro LAN SQLite WAL.

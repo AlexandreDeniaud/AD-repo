@@ -1,0 +1,117 @@
+================================================================================
+SubStream (service.subtitles.substream) — Historique des versions
+Auteur : Alexandre Deniaud
+Dépôt officiel : https://alexandredeniaud.github.io/AD-repo/
+Licence : GPL-3.0-or-later
+================================================================================
+
+[v1.2.2] - 2026-12-24
+- Correctif critique alignement temporel HLS (`_extract_hls_segment_fallback`) :
+  suppression de `-ss trim_lead` en sortie après `-i segs.ts` qui provoquait
+  une erreur exacte de `+2 × trim_lead` sur les segments MPEG-TS à PTS non nul
+  (ex: `+0.40s` vs `+28.60s` pour deux fenêtres espacées de `14.1s` dans le
+  même segment). Le décodage démarre désormais directement à l'octet 0 du
+  premier segment et corrèle sur `window_start_sec = first_t0`.
+- Ajout d'un verrou `SubStream.SyncRunning` dans `sync_script.py` pour éviter
+  deux analyses audio concurrentes si l'utilisateur relance pendant le calcul.
+- Logs enrichis avec `t_audio` et durée PCM réellement décodée par fenêtre.
+
+[v1.2.1] - 2026-12-24
+- Calibration des seuils de corrélation sur bandes-son TV réelles (dialogues +
+  musique + micro-pauses) : abaissement de `WINDOW_MIN_CORR` à `0.14` et
+  `CONSENSUS_MIN_MEDIAN_CORR` à `0.15` tout en maintenant un garde-fou strict
+  sur le z-score (`z médian >= 2.6`, `z max >= 2.8`) et l'accord multi-fenêtres
+  (`>= 2` fenêtres à `±1,5 s`, anti-bord conservé).
+- Lissage glissant sur 500 ms du profil VAD dans `compute_audio_vad_profile()`
+  pour mieux coller à la forme en blocs des répliques `.srt`.
+
+[v1.2.0] - 2026-12-24
+- Consensus multi-fenêtres (médiane) dans `sync_engine.py` : analyse jusqu'à 3
+  fenêtres riches en dialogues (début, milieu/position, ~20 min) et n'applique
+  un décalage que si au moins 2 fenêtres concordent à ±1,5 s (sinon le `.srt`
+  original est conservé intact).
+- Garde-fou anti-bord & confiance renforcée : rejet systématique des pics
+  collés aux bornes `±max_shift` (`edge_hit`), seuils relevés (`r >= 0.32`,
+  `z >= 2.8` sur consensus) et recherche centrée sur `0.0 s` pour éviter la
+  dérive en cascade.
+- Correctif alignement HLS : `_extract_hls_segment_fallback()` aligne
+  désormais exactement le PCM sur le timestamp réel du premier segment `.m3u8`
+  (avec découpe `-ss` précise et sélection de la variante la plus légère).
+- Garde-fou mémoire (`sync_memory.py`) : ajout de la colonne `origin`
+  (`manual` / `auto` / `legacy`). Les auto-syncs ne sauvegardent plus en base
+  sauf consensus haute confiance (`>= 2` fenêtres, `r >= 0.35`, `z >= 3.5`),
+  n'écrasent jamais un réglage manuel, et les anciens offsets `legacy` v1.1.x
+  ne sont plus réappliqués à tort.
+- Nouvelle option `sync_local_only` (active par défaut) : limite l'auto-sync
+  automatique au téléchargement aux fichiers locaux / USB / SMB / NFS tout en
+  gardant le menu manuel et la synchro HLS à la demande dans `sync_script.py`.
+
+[v1.1.4] - 2026-12-24
+- Ajustement du seuil de confiance auto-sync audio à `r >= 0.15` et `z >= 2.25`
+  (les corrélations de type `r=0.222, z=2.41` observées sur flux HLS Windows
+  sont désormais appliquées au lieu d'être rejetées en `low_confidence`).
+
+[v1.1.3] - 2026-12-24
+- Ajustement seuil de confiance auto-sync audio (r >= 0.15, z >= 2.35) et
+  seconde fenêtre automatique (+240 s) en cas de corrélation limite (ex:
+  r=0.222, z=2.57 sur flux HLS KStream).
+
+[v1.1.2] - 2026-12-24
+- Fix critique FFmpeg 6.0.1 (Windows & LibreELEC) : le démultiplexeur HLS de
+  FFmpeg 6.0.1 rejette les segments `.css` avec l'erreur `mismatches allowed
+  extensions` (et ne supporte pas `-allowed_segment_extensions`). Ajout d'un
+  repli automatique qui télécharge quelques segments du manifeste `.m3u8` et
+  extrait l'audio PCM via `ffmpeg`.
+
+[v1.1.1] - 2026-12-23
+- Correctif auto-sync audio sur flux HLS KStream : ajout des options ffmpeg
+  `-allowed_extensions ALL`, `-allowed_segment_extensions ALL` et
+  `-protocol_whitelist` (avec repli automatique si FFmpeg < 7.1) pour lire les
+  segments HLS déguisés en `.css`, `.png` ou `.jpg` par les hébergeurs.
+
+[v1.1.0] - 2026-12-23
+- Synchronisation 3 niveaux des sous-titres avec la bande-son :
+  * Niveau 1 (Auto-sync audio par fenêtre) : extraction mono 4 kHz filtrée
+    bande vocale (300-1800 Hz) via ffmpeg (support natif des URLs streaming
+    KStream/ReplayTV avec headers |User-Agent&Referer), détection VAD +
+    corrélation croisée Pearson en Python pur avec contrôle de confiance.
+  * Niveau 2 (Correction FPS & format complet) : support lossless .srt, .vtt
+    et .ass/.ssa + conversion rapide 25.000 <-> 23.976 fps.
+  * Niveau 3 (Calage 1-clic, ancrage 2 points & mémoire SQLite WAL) :
+    menu interactif sync_script.py appelable par raccourci télécommande
+    (`RunScript(service.subtitles.substream, sync_menu)`), réapplication
+    automatique de l'offset mémorisé par série/source (`substream_sync.db`).
+- Dépendance optionnelle `tools.ffmpeg-tools` ajoutée dans `addon.xml`
+  (résolue sur LibreELEC sans bloquer l'installation sur Windows).
+
+[v1.0.1] - 2026-12-23
+- Correctif critique KStream : ignore VideoPlayer.OriginalTitle lorsqu'il s'agit
+  de la clé interne sTitleWatched (ex: friscoking_S01E01) et nettoie les
+  suffixes Saison/VF/VOSTFR des titres.
+- Correctif IMDb/TMDB : normalize_imdb_id() n'accepte plus les entiers nus sans
+  préfixe "tt" (les bascule dans tmdb_id au lieu de fabriquer un faux tt...).
+- Recherche manuelle : conserve automatiquement la saison et l'épisode de la
+  lecture active lorsqu'un titre seul est saisi sans SxxEyy ni année.
+- Précision MovieSubtitles.org & Sous-Titres.eu : filtrage strict sur les mots
+  du titre pour éliminer les faux positifs (ex: "King" seul).
+- OpenSubtitles : ajout de l'en-tête X-User-Agent sur le repli REST public et
+  gestion silencieuse des erreurs 400/403 sans clé API.
+- Subtitlecat : détection robuste des liens .srt (ordre d'attributs indifférent,
+  suffixes .eng.srt/.fre.srt) et recherche de repli sans SxxEyy.
+
+[v1.0.0] - 2026-12-23
+- Version initiale Python 3 / Kodi 20-21+ de SubStream.
+- Intégration parallèle bornée des 5 sources :
+  * Addic7ed (séries TV, compte optionnel avec cookies persistants)
+  * OpenSubtitles (films & séries, API REST v1 avec clé API/compte optionnels
+    + repli public)
+  * Sous-Titres.eu (films & séries, sans compte, extraction ZIP SxxEyy)
+  * MovieSubtitles.org (films, sans compte, extraction ZIP)
+  * Subtitlecat (films & séries, sans compte, zéro pub, traduction à la demande)
+- Détection automatique du média via le pont Window(10000) de KStream et
+  ReplayTV, les InfoLabels Kodi, le hash 64-bit OpenSubtitles (fichiers locaux)
+  et la recherche manuelle.
+- Normalisation automatique en UTF-8 (correction des encodages Windows-1252 /
+  ISO-8859-1 et mojibake français).
+- Circuit-breaker par fournisseur et priorité de langues par défaut
+  Français + Anglais (modifiable dans les réglages Kodi).

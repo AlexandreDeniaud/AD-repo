@@ -1,0 +1,21 @@
+================================================================================
+AD Repository (repository.ad) — Historique des versions
+URL source Kodi : https://alexandredeniaud.github.io/AD-repo/
+Licence : MIT
+================================================================================
+
+[v1.0.4] - 2026-12-23
+- Ajout de changelog.txt et de la balise <news> dans addon.xml.
+
+[v1.0.3] - 2026-12-23
+- Ajout de <license>MIT</license> dans addon.xml et du fichier LICENSE (MIT).
+
+[v1.0.2] - 2026-12-23
+- Visuels : logo et fanart géométriques originaux AD REPO (512x512 / 1920x1080)
+  harmonisés avec KStream, ReplayTV et NextEp.
+
+[v1.0.1] - 2026-12-23
+- Publication directe du ZIP de dépôt sur AD-repo pour auto-mise à jour Kodi.
+
+[v1.0.0] - 2026-12-23
+- Version initiale d'AD Repository (KStream, ReplayTV & NextEp).
